@@ -1,66 +1,27 @@
 import { useLayoutEffect, useMemo } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useLoader, useThree } from '@react-three/fiber'
 import { MeshReflectorMaterial } from '@react-three/drei'
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
 import { Sign } from './texture'
 
-function nightRoom() {
-  const scene = new THREE.Scene()
-  const shell = new THREE.Mesh(
-    new THREE.BoxGeometry(16, 9, 16),
-    new THREE.MeshBasicMaterial({ color: '#14202c', side: THREE.BackSide }),
-  )
-  scene.add(shell)
-  const glow = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.2, 2.2),
-    new THREE.MeshBasicMaterial({ color: '#ffb07a' }),
-  )
-  glow.position.set(-2.2, 0.6, -7.8)
-  scene.add(glow)
-  const cool = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.4, 3.2),
-    new THREE.MeshBasicMaterial({ color: '#8eb4c8' }),
-  )
-  cool.position.set(4.4, 1.1, -7.8)
-  scene.add(cool)
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 16),
-    new THREE.MeshBasicMaterial({ color: '#0e141a' }),
-  )
-  floor.rotation.x = -Math.PI / 2
-  floor.position.y = -4.4
-  scene.add(floor)
-  return scene
-}
-
-function disposeScene(scene: THREE.Scene) {
-  scene.traverse((obj) => {
-    if (!(obj instanceof THREE.Mesh)) return
-    obj.geometry.dispose()
-    const material = obj.material
-    if (Array.isArray(material)) material.forEach((entry) => entry.dispose())
-    else material.dispose()
-  })
-}
-
-export function StudioEnv({ night }: { night: boolean }) {
+export function StudioEnv({ file, intensity }: { file: string; intensity: number }) {
+  const texture = useLoader(RGBELoader, file)
   const gl = useThree((state) => state.gl)
   const scene = useThree((state) => state.scene)
   useLayoutEffect(() => {
+    texture.mapping = THREE.EquirectangularReflectionMapping
     const pmrem = new THREE.PMREMGenerator(gl)
-    const envScene = night ? nightRoom() : new RoomEnvironment()
-    const texture = pmrem.fromScene(envScene, 0.04).texture
+    const env = pmrem.fromEquirectangular(texture).texture
     const previous = scene.environment
-    scene.environment = texture
-    scene.environmentIntensity = night ? 0.46 : 1
+    scene.environment = env
+    scene.environmentIntensity = intensity
     return () => {
       scene.environment = previous
-      texture.dispose()
+      env.dispose()
       pmrem.dispose()
-      disposeScene(envScene)
     }
-  }, [gl, scene, night])
+  }, [texture, gl, scene, intensity])
   return null
 }
 
@@ -82,8 +43,8 @@ export function GlossFloor({
         color={color}
         roughness={0.26}
         metalness={0.48}
-        mirror={0.26}
-        mixStrength={1.15}
+        mirror={0.38}
+        mixStrength={1.35}
         mixBlur={0.85}
         resolution={512}
         blur={[180, 56]}
@@ -185,14 +146,16 @@ export function GlassSheet({
       <planeGeometry args={[width, height]} />
       {transmission ? (
         <meshPhysicalMaterial
-          color="#e9f4f7"
+          color="#e7f2f6"
           transmission={1}
-          thickness={0.45}
-          roughness={0.04}
+          thickness={0.65}
+          roughness={0.015}
           metalness={0}
-          ior={1.45}
+          ior={1.5}
+          attenuationColor="#b7ced8"
+          attenuationDistance={2.2}
           transparent
-          envMapIntensity={1.55}
+          envMapIntensity={1.7}
           side={THREE.DoubleSide}
         />
       ) : (

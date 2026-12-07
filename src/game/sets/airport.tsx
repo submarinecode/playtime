@@ -1,9 +1,8 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { useLayoutEffect } from 'react'
 import { box } from '../collision'
 import { runtime } from '../store'
 import type { World } from '../types'
+import { InstancedProp, type Placement } from '../props'
 import { Doorway, GlassSheet, GlossFloor, SkyDome } from '../stage'
 import { Citizen, Walker } from '../people'
 import { Sign } from '../texture'
@@ -14,58 +13,17 @@ for (const z of [-1.1, 0.75, 2.6, 4.45]) {
   for (let i = 0; i < 7; i++) SEATS.push([-3.6 + i * 1.2, z, Math.PI])
 }
 
-function chairGeometry() {
-  const parts: THREE.BufferGeometry[] = []
-  const seat = new THREE.BoxGeometry(0.46, 0.04, 0.44)
-  seat.translate(0, 0.46, 0)
-  parts.push(seat)
-  const back = new THREE.BoxGeometry(0.46, 0.4, 0.032)
-  back.translate(0, 0.68, -0.2)
-  parts.push(back)
-  for (const [x, z] of [
-    [-0.16, -0.16],
-    [0.16, -0.16],
-    [-0.16, 0.16],
-    [0.16, 0.16],
-  ] as const) {
-    const leg = new THREE.CylinderGeometry(0.015, 0.014, 0.46, 6)
-    leg.translate(x, 0.23, z)
-    parts.push(leg)
-  }
-  return mergeGeometries(parts)
-}
-
-function Chairs() {
-  const geometry = useMemo(() => chairGeometry(), [])
-  const material = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#171b1e', roughness: 0.4, metalness: 0.38 }),
-    [],
-  )
-  const ref = useRef<THREE.InstancedMesh>(null)
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    if (!mesh) return
-    const dummy = new THREE.Object3D()
-    SEATS.forEach(([x, z, ry], index) => {
-      dummy.position.set(x, 0, z)
-      dummy.rotation.set(0, ry, 0)
-      dummy.updateMatrix()
-      mesh.setMatrixAt(index, dummy.matrix)
-    })
-    mesh.instanceMatrix.needsUpdate = true
-  }, [])
-  useLayoutEffect(() => () => {
-    geometry.dispose()
-    material.dispose()
-  }, [geometry, material])
-  return <instancedMesh ref={ref} args={[geometry, material, SEATS.length]} castShadow frustumCulled={false} />
-}
+const CHAIRS: Placement[] = SEATS.map(([x, z, ry]) => ({
+  position: [x, 0, z],
+  rotation: [0, ry, 0],
+  scale: 0.86,
+}))
 
 function drawBoard(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = '#1a2228'
   g.fillRect(0, 0, w, h)
   g.fillStyle = '#8ea3ae'
-  g.font = '600 42px Syne, sans-serif'
+  g.font = '600 42px Barlow, sans-serif'
   g.textAlign = 'left'
   g.fillText('DÉPARTS', 36, 64)
   const rows = [
@@ -79,7 +37,7 @@ function drawBoard(g: CanvasRenderingContext2D, w: number, h: number) {
     g.fillStyle = index % 2 ? '#222b32' : '#1e272e'
     g.fillRect(24, y - 28, w - 48, 64)
     g.fillStyle = '#f2f6f4'
-    g.font = '500 36px "DM Sans", sans-serif'
+    g.font = '500 36px Barlow, sans-serif'
     g.fillText(row[0] ?? '', 40, y + 8)
     g.textAlign = 'right'
     g.fillStyle = '#d5e4c8'
@@ -105,7 +63,7 @@ function drawPoster(city: string) {
     g.fillStyle = '#7f9198'
     g.fillRect(w * 0.62, h * 0.34, w * 0.16, h * 0.34)
     g.fillStyle = '#1c2428'
-    g.font = '600 42px Syne, sans-serif'
+    g.font = '600 42px Barlow, sans-serif'
     g.textAlign = 'center'
     g.fillText(city, w / 2, h * 0.88)
   }
@@ -252,7 +210,7 @@ export function Airport() {
           </mesh>
         )),
       )}
-      <Chairs />
+      <InstancedProp url="/models/chair.glb" placements={CHAIRS} />
       {[-1.1, 0.75, 2.6, 4.45].map((z) => (
         <mesh key={z} position={[0, 0.2, z]} castShadow>
           <boxGeometry args={[8.2, 0.04, 0.08]} />

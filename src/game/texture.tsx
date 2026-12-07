@@ -84,12 +84,12 @@ export function Sign({
     const count = lines.length + (sub ? 1 : 0)
     const lineH = h / (count + 0.85)
     const start = h / 2 - ((count - 1) * lineH) / 2
-    g.font = `600 ${Math.round(lineH * 0.72)}px Syne, "Century Gothic", sans-serif`
+    g.font = `600 ${Math.round(lineH * 0.72)}px Barlow, "Helvetica Neue", sans-serif`
     lines.forEach((line, index) => {
       g.fillText(line, w / 2 + (accent ? 8 : 0), start + index * lineH)
     })
     if (sub) {
-      g.font = `500 ${Math.round(lineH * 0.42)}px "DM Sans", sans-serif`
+      g.font = `500 ${Math.round(lineH * 0.42)}px Barlow, "Helvetica Neue", sans-serif`
       g.fillText(sub, w / 2 + (accent ? 8 : 0), start + lines.length * lineH)
     }
   })

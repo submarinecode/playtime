@@ -5,6 +5,6 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 1800,
+    chunkSizeWarningLimit: 2100,
   },
 })

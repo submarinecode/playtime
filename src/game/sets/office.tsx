@@ -15,30 +15,21 @@ import { getSnap, runtime, setSnap, toast } from '../store'
 import type { World, Xform } from '../types'
 import { Doorway, GlossFloor } from '../stage'
 import { StaticMesh } from '../instances'
+import { InstancedProp, Prop, type Placement } from '../props'
 import { Citizen } from '../people'
 import { Sign } from '../texture'
 
-const ordinary = OFFICE.desks.filter((desk) => !desk.giffard)
-const tops: Xform[] = ordinary.map((desk) => ({ x: desk.x, y: 0.74, z: desk.z, sx: 1.18, sy: 0.045, sz: 0.62 }))
-const legs: Xform[] = ordinary.flatMap((desk) =>
-  [-0.5, 0.5].flatMap((dx) =>
-    [-0.24, 0.24].map((dz) => ({
-      x: desk.x + dx,
-      y: 0.36,
-      z: desk.z + dz,
-      sx: 0.04,
-      sy: 0.72,
-      sz: 0.04,
-    })),
-  ),
-)
-const papers: Xform[] = ordinary.map((desk) => ({
-  x: desk.x + 0.12,
-  y: 0.775,
-  z: desk.z + 0.05,
-  sx: 0.32,
-  sy: 0.008,
-  sz: 0.24,
+const DESKS: Placement[] = OFFICE.desks.map((desk) => ({
+  position: [desk.x, 0, desk.z],
+  scale: 0.82,
+}))
+const papers: Xform[] = OFFICE.desks.filter((desk) => !desk.giffard).map((desk) => ({
+  x: desk.x + 0.08,
+  y: 0.66,
+  z: desk.z,
+  sx: 0.28,
+  sy: 0.006,
+  sz: 0.2,
 }))
 
 const stairSteps: Xform[] = []
@@ -64,8 +55,6 @@ const plates: { name: string; c: number }[] = [
   { name: 'BLANC', c: 1 },
   { name: 'FONTAINE', c: 4 },
 ]
-
-const giffard = OFFICE.desks.find((desk) => desk.giffard)
 
 function slab(x0: number, x1: number, z0: number, z1: number) {
   return {
@@ -210,34 +199,11 @@ export function Office() {
           />
         </mesh>
       ))}
-      <StaticMesh items={tops} castShadow receiveShadow>
-        <boxGeometry />
-        <meshStandardMaterial color="#ddd6c8" roughness={0.55} />
-      </StaticMesh>
-      <StaticMesh items={legs} castShadow>
-        <boxGeometry />
-        <meshStandardMaterial color="#8d979c" metalness={0.7} roughness={0.32} />
-      </StaticMesh>
+      <InstancedProp url="/models/desk.glb" placements={DESKS} />
       <StaticMesh items={papers}>
         <boxGeometry />
         <meshStandardMaterial color="#f4f1ea" roughness={0.8} />
       </StaticMesh>
-      {giffard && (
-        <group position={[giffard.x, 0, giffard.z]}>
-          <mesh position={[0, 0.76, 0]} castShadow receiveShadow>
-            <boxGeometry args={[1.55, 0.06, 0.78]} />
-            <meshStandardMaterial color="#3a3532" roughness={0.42} metalness={0.08} />
-          </mesh>
-          {[-0.66, 0.66].flatMap((x) =>
-            [-0.3, 0.3].map((z) => (
-              <mesh key={`${x}-${z}`} position={[x, 0.36, z]}>
-                <boxGeometry args={[0.05, 0.72, 0.05]} />
-                <meshStandardMaterial color="#2c3034" metalness={0.4} roughness={0.4} />
-              </mesh>
-            )),
-          )}
-        </group>
-      )}
       <mesh rotation-x={-Math.PI / 2} position={[OFFICE.giffard.x, 0.02, OFFICE.giffard.z]}>
         <planeGeometry args={[3.5, 3.7]} />
         <meshStandardMaterial color="#efe3d0" roughness={0.78} />
@@ -253,11 +219,8 @@ export function Office() {
           scale={person.variant === 'dark' ? 1.06 : 1}
         />
       ))}
-      <Citizen position={[-3.4, 0, 6.75]} heading={0.2} variant="suit" />
-      <mesh position={[-3.4, 0.55, 7.35]} castShadow>
-        <boxGeometry args={[1.8, 1.05, 0.62]} />
-        <meshStandardMaterial color="#d5dee2" roughness={0.4} metalness={0.15} />
-      </mesh>
+      <Citizen position={[-3.4, 0, 6.2]} heading={0.2} variant="suit" />
+      <Prop url="/models/desk.glb" position={[-3.4, 0, 7.15]} rotation={[0, 0.15, 0]} scale={0.95} />
       <Sign
         lines={['RÉPERTOIRE', 'GIFFARD  510']}
         sub="East glass, then north"

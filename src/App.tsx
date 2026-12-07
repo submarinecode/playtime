@@ -33,7 +33,7 @@ export function App() {
         camera={{ fov: 46, near: 0.08, far: 220, position: [8, 4.5, 12] }}
         gl={{
           antialias: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMapping: THREE.NoToneMapping,
           toneMappingExposure: 1.05,
           outputColorSpace: THREE.SRGBColorSpace,
           powerPreference: 'high-performance',

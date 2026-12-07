@@ -11,7 +11,9 @@ npm install
 npm run dev
 ```
 
-`npm run build` typechecks and writes a static Vite bundle to `dist/`. `npm run lint` runs ESLint. Vercel detects the Vite app with no extra config.
+`npm run build` typechecks and writes a static Vite bundle to `dist/`. `npm run lint` runs ESLint. With the dev server running, `npm run playthrough` walks the quests in Chrome. Vercel detects the Vite app with no extra config.
+
+Models, HDRIs, and fonts are listed in [CREDITS.md](CREDITS.md).
 
 ## Controls
 

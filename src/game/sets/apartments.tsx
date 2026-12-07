@@ -3,6 +3,7 @@ import { box } from '../collision'
 import { audio } from '../audio'
 import { StaticMesh } from '../instances'
 import { Citizen } from '../people'
+import { Prop } from '../props'
 import { Doorway, GlassSheet, GlossFloor, SkyDome } from '../stage'
 import { getSnap, runtime, setSnap, toast, useSnap } from '../store'
 import { usePaintedTexture } from '../texture'
@@ -59,6 +60,7 @@ function Room({
   children?: ReactNode
 }) {
   const { left, right, center } = bay(index)
+  const evening = useSnap((s) => s.door && s.broom && s.column)
   return (
     <group>
       <mesh position={[center, 0.04, -3.4]} receiveShadow>
@@ -101,7 +103,7 @@ function Room({
           <cylinderGeometry args={[0.18, 0.22, 0.12, 12]} />
           <meshStandardMaterial color="#f3ecdf" roughness={0.6} />
         </mesh>
-        <pointLight color={lamp} intensity={11} distance={7.5} decay={2} />
+        <pointLight color={lamp} intensity={evening ? 12 : 3.5} distance={7.5} decay={2} />
       </group>
       {children}
     </group>
@@ -121,6 +123,7 @@ for (let col = 0; col < 10; col++) {
 
 export function Apartments() {
   const friend = useSnap((s) => s.friend)
+  const evening = useSnap((s) => s.door && s.broom && s.column)
   const a = bay(0)
   const b = bay(1)
   const c = bay(2)
@@ -171,7 +174,11 @@ export function Apartments() {
 
   return (
     <group>
-      <SkyDome top="#070b12" horizon="#1b2c3c" ground="#0c1218" />
+      <SkyDome
+        top={evening ? '#070b12' : '#7f9eab'}
+        horizon={evening ? '#1b2c3c' : '#d7e3e6'}
+        ground={evening ? '#0c1218' : '#8f9c98'}
+      />
       <mesh position={[40, 18, -30]}>
         <sphereGeometry args={[1.1, 16, 16]} />
         <meshBasicMaterial color="#f2f4ef" />
@@ -180,7 +187,7 @@ export function Apartments() {
         <planeGeometry args={[36, 3.8]} />
         <meshStandardMaterial color="#2a3238" roughness={0.82} metalness={0.05} />
       </mesh>
-      <GlossFloor width={36} depth={4.3} color="#141a20" position={[0, 0.01, 6.45]} />
+      <GlossFloor width={36} depth={4.3} color={evening ? '#141a20' : '#2c363c'} position={[0, 0.01, 6.45]} />
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.04, 10.2]} receiveShadow>
         <planeGeometry args={[36, 3.4]} />
         <meshStandardMaterial color="#262e34" roughness={0.78} />
@@ -191,11 +198,11 @@ export function Apartments() {
       </mesh>
       <StaticMesh items={WARM}>
         <boxGeometry />
-        <meshStandardMaterial color="#ffb27a" emissive="#ff9a55" emissiveIntensity={1.4} />
+        <meshStandardMaterial color="#ffb27a" emissive="#ff9a55" emissiveIntensity={evening ? 1.35 : 0.28} />
       </StaticMesh>
       <StaticMesh items={COOL}>
         <boxGeometry />
-        <meshStandardMaterial color="#b7c9d4" emissive="#9eb6c6" emissiveIntensity={0.7} />
+        <meshStandardMaterial color="#b7c9d4" emissive="#9eb6c6" emissiveIntensity={evening ? 0.7 : 0.15} />
       </StaticMesh>
 
       <Room index={0} floor="#d7d0c4" lamp="#ffc49a">
@@ -203,7 +210,7 @@ export function Apartments() {
           <boxGeometry args={[1.8, 0.45, 0.8]} />
           <meshStandardMaterial color="#8d8680" roughness={0.75} />
         </mesh>
-        <Citizen position={[a.center + 2.15, 0.42, -2.35]} heading={-Math.PI / 2} variant="suit" seated />
+        <Citizen position={[a.center + 1.35, 0, -1.7]} heading={-Math.PI / 2} variant="suit" />
         <Television position={[a.center - 1.8, 1.15, -5.3]} tint="#6f8ea8" />
       </Room>
       <Room index={1} floor="#e4d5cc" lamp="#ffb48a">
@@ -211,7 +218,7 @@ export function Apartments() {
           <boxGeometry args={[1.4, 0.08, 0.8]} />
           <meshStandardMaterial color="#c4b29a" roughness={0.6} />
         </mesh>
-        <Citizen position={[b.center - 2.15, 0.42, -2.35]} heading={Math.PI / 2} variant="cream" seated />
+        <Citizen position={[b.center - 1.35, 0, -1.7]} heading={Math.PI / 2} variant="cream" />
         <Television position={[b.center + 1.7, 1.15, -5.2]} tint="#8e6d78" />
       </Room>
       <Room index={2} floor="#ddd4c6" lamp="#ffd0a4">
@@ -236,25 +243,14 @@ export function Apartments() {
           <boxGeometry args={[1.9, 0.42, 0.8]} />
           <meshStandardMaterial color="#6f7c86" roughness={0.7} />
         </mesh>
-        <Citizen position={[d.center, 0.4, -2.55]} heading={0} variant="sage" seated />
+        <Citizen position={[d.center, 0, -1.85]} heading={0} variant="sage" />
         <Television position={[d.center, 1.15, -5.25]} tint="#6a8f96" />
       </Room>
 
       {[-10, -2, 6, 14].map((x) => (
         <group key={x} position={[x, 0, 4.15]}>
-          <mesh position={[0, 1.7, 0]} castShadow>
-            <cylinderGeometry args={[0.06, 0.07, 3.4, 8]} />
-            <meshStandardMaterial color="#2a3136" metalness={0.6} roughness={0.4} />
-          </mesh>
-          <mesh position={[0.35, 3.35, 0]}>
-            <boxGeometry args={[0.7, 0.08, 0.08]} />
-            <meshStandardMaterial color="#2a3136" metalness={0.6} roughness={0.4} />
-          </mesh>
-          <mesh position={[0.62, 3.22, 0]}>
-            <sphereGeometry args={[0.12, 12, 12]} />
-            <meshStandardMaterial color="#d5e6f0" emissive="#d0e2ee" emissiveIntensity={1.5} />
-          </mesh>
-          <pointLight position={[0.62, 3.1, 0.2]} color="#d5e4ee" intensity={7} distance={8} decay={2} />
+          <Prop url="/models/lamp.glb" scale={0.9} />
+          <pointLight position={[0.3, 3.35, 0.15]} color="#d5e4ee" intensity={evening ? 9 : 1.2} distance={9} decay={2} />
         </group>
       ))}
 

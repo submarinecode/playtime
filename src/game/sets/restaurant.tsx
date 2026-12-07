@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { box } from '../collision'
 import { audio } from '../audio'
 import { Citizen } from '../people'
+import { Prop } from '../props'
 import { Doorway, GlossFloor } from '../stage'
 import { getSnap, markPrep, runtime, useSnap } from '../store'
 import { usePaintedTexture } from '../texture'
@@ -56,7 +57,7 @@ function Neon({ lit, party }: { lit: boolean; party: boolean }) {
   const tex = usePaintedTexture(1024, 220, lit ? 'neon-on' : 'neon-off', (g, w, h) => {
     g.fillStyle = '#241e22'
     g.fillRect(0, 0, w, h)
-    g.font = '700 92px Syne, sans-serif'
+    g.font = '700 92px "Bodoni Moda", serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillStyle = lit ? '#ffe1d2' : '#3c3438'
@@ -129,25 +130,12 @@ function Confetti({ active }: { active: boolean }) {
 function Table({ x, z, dressed }: { x: number; z: number; dressed: boolean }) {
   return (
     <group position={[x, 0, z]}>
-      <mesh position={[0, 0.72, 0]} castShadow>
-        <cylinderGeometry args={[0.52, 0.52, 0.06, 18]} />
-        <meshStandardMaterial color={dressed ? '#f4f0e6' : '#b08968'} roughness={dressed ? 0.7 : 0.55} />
-      </mesh>
-      {dressed && (
-        <mesh position={[0, 0.62, 0]}>
-          <cylinderGeometry args={[0.56, 0.5, 0.18, 18]} />
-          <meshStandardMaterial color="#f7f3ea" roughness={0.75} />
-        </mesh>
-      )}
-      <mesh position={[0, 0.36, 0]}>
-        <cylinderGeometry args={[0.06, 0.08, 0.7, 8]} />
-        <meshStandardMaterial color="#8d9394" metalness={0.55} roughness={0.35} />
-      </mesh>
+      <Prop url="/models/table.glb" scale={0.78} />
       {dressed &&
-        [-0.18, 0.16].map((gx) => (
-          <mesh key={gx} position={[gx, 0.8, 0.05]}>
-            <cylinderGeometry args={[0.035, 0.04, 0.1, 8]} />
-            <meshStandardMaterial color="#e7eef2" roughness={0.12} metalness={0.05} transparent opacity={0.85} />
+        [-0.22, 0.18].map((gx) => (
+          <mesh key={gx} position={[gx, 0.72, 0.05]}>
+            <cylinderGeometry args={[0.035, 0.04, 0.11, 12]} />
+            <meshPhysicalMaterial color="#e7eef2" roughness={0.05} metalness={0} transmission={0.85} thickness={0.2} ior={1.45} />
           </mesh>
         ))}
     </group>
@@ -156,23 +144,8 @@ function Table({ x, z, dressed }: { x: number; z: number; dressed: boolean }) {
 
 function Chair({ position, rotation = 0, tipped = false }: { position: [number, number, number]; rotation?: number; tipped?: boolean }) {
   return (
-    <group position={position} rotation={tipped ? [0.9, rotation, 0.2] : [0, rotation, 0]}>
-      <mesh position={[0, 0.46, 0]} castShadow>
-        <boxGeometry args={[0.4, 0.05, 0.4]} />
-        <meshStandardMaterial color="#6e2433" roughness={0.55} />
-      </mesh>
-      <mesh position={[0, 0.72, -0.17]} castShadow>
-        <boxGeometry args={[0.4, 0.42, 0.05]} />
-        <meshStandardMaterial color="#6e2433" roughness={0.55} />
-      </mesh>
-      {[-0.15, 0.15].flatMap((x) =>
-        [-0.15, 0.15].map((z) => (
-          <mesh key={`${x}-${z}`} position={[x, 0.22, z]}>
-            <boxGeometry args={[0.04, 0.44, 0.04]} />
-            <meshStandardMaterial color="#c6a15b" metalness={0.55} roughness={0.35} />
-          </mesh>
-        )),
-      )}
+    <group position={position} rotation={tipped ? [0.85, rotation, 0.25] : [0, rotation, 0]}>
+      <Prop url="/models/dining-chair.glb" rotation={[0, Math.PI, 0]} />
     </group>
   )
 }
@@ -312,7 +285,7 @@ export function Restaurant() {
       )}
       {!chairs &&
         [0, 1, 2, 3, 4, 5].map((i) => (
-          <Chair key={i} position={[-1.15 + (i % 2) * 0.04, 0.38 * i, 4.75]} rotation={i * 0.22} />
+          <Chair key={i} position={[-1.4 + (i % 2) * 0.08, 0.02, 4.4 + i * 0.55]} rotation={0.4 + i * 0.35} />
         ))}
       {party && <Chair position={[3.4, 0.2, 1.6]} rotation={0.4} tipped />}
       {!carpet && (
